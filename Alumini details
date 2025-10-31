@@ -1,0 +1,238 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+typedef struct Alumni {
+    int alumniID;
+    char name[50];
+    char department[50];
+    int yearOfGraduation;
+    char currentOccupation[50];
+    struct Alumni *next;
+} Alumni;
+
+Alumni* insertAlumni(Alumni *head);
+void displayAlumni(Alumni *head);
+Alumni* searchByID(Alumni *head, int id);
+Alumni* searchByName(Alumni *head, char *name);
+Alumni* deleteAlumni(Alumni *head, int id);
+void reverseDisplay(Alumni *head);
+Alumni* cloneList(Alumni *head);
+void displayByDepartment(Alumni *head, char *dept);
+
+Alumni* createNode() {
+    Alumni *newNode = (Alumni*)malloc(sizeof(Alumni));
+    printf("Enter Alumni ID: ");
+    scanf("%d", &newNode->alumniID);
+    getchar(); // consume newline
+    printf("Enter Name: ");
+    fgets(newNode->name, 50, stdin);
+    newNode->name[strcspn(newNode->name, "\n")] = '\0';
+
+    printf("Enter Department: ");
+    fgets(newNode->department, 50, stdin);
+    newNode->department[strcspn(newNode->department, "\n")] = '\0';
+
+    printf("Enter Year of Graduation: ");
+    scanf("%d", &newNode->yearOfGraduation);
+    getchar();
+
+    printf("Enter Current Occupation: ");
+    fgets(newNode->currentOccupation, 50, stdin);
+    newNode->currentOccupation[strcspn(newNode->currentOccupation, "\n")] = '\0';
+
+    newNode->next = NULL;
+    return newNode;
+}
+
+Alumni* insertAlumni(Alumni *head) {
+    Alumni *newNode = createNode();
+    if (head == NULL) {
+        head = newNode;
+    } else {
+        Alumni *temp = head;
+        while (temp->next != NULL)
+            temp = temp->next;
+        temp->next = newNode;
+    }
+    printf("\nAlumni added successfully!\n");
+    return head;
+}
+
+void displayAlumni(Alumni *head) {
+    if (head == NULL) {
+        printf("\nNo alumni records found.\n");
+        return;
+    }
+    printf("\n--- Alumni List ---\n");
+    while (head != NULL) {
+        printf("ID: %d | Name: %s | Dept: %s | Year: %d | Occupation: %s\n",
+               head->alumniID, head->name, head->department,
+               head->yearOfGraduation, head->currentOccupation);
+        head = head->next;
+    }
+}
+
+Alumni* searchByID(Alumni *head, int id) {
+    while (head != NULL) {
+        if (head->alumniID == id)
+            return head;
+        head = head->next;
+    }
+    return NULL;
+}
+
+Alumni* searchByName(Alumni *head, char *name) {
+    while (head != NULL) {
+        if (strcmp(head->name, name) == 0)
+            return head;
+        head = head->next;
+    }
+    return NULL;
+}
+
+Alumni* deleteAlumni(Alumni *head, int id) {
+    Alumni *temp = head, *prev = NULL;
+    if (head == NULL) {
+        printf("\nList is empty.\n");
+        return head;
+    }
+    if (head->alumniID == id) {
+        head = head->next;
+        free(temp);
+        printf("\nRecord deleted successfully!\n");
+        return head;
+    }
+    while (temp != NULL && temp->alumniID != id) {
+        prev = temp;
+        temp = temp->next;
+    }
+    if (temp == NULL) {
+        printf("\nRecord not found.\n");
+        return head;
+    }
+    prev->next = temp->next;
+    free(temp);
+    printf("\nRecord deleted successfully!\n");
+    return head;
+}
+
+void reverseDisplay(Alumni *head) {
+    if (head == NULL)
+        return;
+    reverseDisplay(head->next);
+    printf("ID: %d | Name: %s | Dept: %s | Year: %d | Occupation: %s\n",
+           head->alumniID, head->name, head->department,
+           head->yearOfGraduation, head->currentOccupation);
+}
+Alumni* cloneList(Alumni *head) {
+    if (head == NULL)
+        return NULL;
+    Alumni *newHead = NULL, *tail = NULL;
+    while (head != NULL) {
+        Alumni *newNode = (Alumni*)malloc(sizeof(Alumni));
+        *newNode = *head;
+        newNode->next = NULL;
+        if (newHead == NULL)
+            newHead = tail = newNode;
+        else {
+            tail->next = newNode;
+            tail = newNode;
+        }
+        head = head->next;
+    }
+    printf("\nList cloned successfully!\n");
+    return newHead;
+}
+
+void displayByDepartment(Alumni *head, char *dept) {
+    int found = 0;
+    printf("\n--- Alumni from Department: %s ---\n", dept);
+    while (head != NULL) {
+        if (strcmp(head->department, dept) == 0) {
+            printf("ID: %d | Name: %s | Year: %d | Occupation: %s\n",
+                   head->alumniID, head->name, head->yearOfGraduation,
+                   head->currentOccupation);
+            found = 1;
+        }
+        head = head->next;
+    }
+    if (!found)
+        printf("No records found for this department.\n");
+}
+
+int main() {
+    Alumni *head = NULL, *result = NULL, *clone = NULL;
+    int choice, id;
+    char name[50], dept[50];
+
+    while (1) {
+        printf("\n===== Alumni Tracking System =====\n");
+        printf("1. Insert Alumni\n");
+        printf("2. Display All\n");
+        printf("3. Search by ID\n");
+        printf("4. Search by Name\n");
+        printf("5. Delete Record\n");
+        printf("6. Reverse Display\n");
+        printf("7. Clone Alumni List\n");
+        printf("8. Department-wise Display\n");
+        printf("9. Exit\n");
+        printf("Enter your choice: ");
+        scanf("%d", &choice);
+        getchar();
+
+        switch (choice) {
+            case 1:
+                head = insertAlumni(head);
+                break;
+            case 2:
+                displayAlumni(head);
+                break;
+            case 3:
+                printf("Enter ID to search: ");
+                scanf("%d", &id);
+                result = searchByID(head, id);
+                if (result)
+                    printf("\nFound: %s (%s)\n", result->name, result->department);
+                else
+                    printf("\nRecord not found.\n");
+                break;
+            case 4:
+                printf("Enter Name to search: ");
+                fgets(name, 50, stdin);
+                name[strcspn(name, "\n")] = '\0';
+                result = searchByName(head, name);
+                if (result)
+                    printf("\nFound: ID %d (%s)\n", result->alumniID, result->department);
+                else
+                    printf("\nRecord not found.\n");
+                break;
+            case 5:
+                printf("Enter ID to delete: ");
+                scanf("%d", &id);
+                head = deleteAlumni(head, id);
+                break;
+            case 6:
+                printf("\n--- Reverse Alumni List ---\n");
+                reverseDisplay(head);
+                break;
+            case 7:
+                clone = cloneList(head);
+                printf("\n--- Cloned List ---\n");
+                displayAlumni(clone);
+                break;
+            case 8:
+                printf("Enter Department: ");
+                fgets(dept, 50, stdin);
+                dept[strcspn(dept, "\n")] = '\0';
+                displayByDepartment(head, dept);
+                break;
+            case 9:
+                printf("\nExiting program.\n");
+                exit(0);
+            default:
+                printf("\nInvalid choice. Try again.\n");
+        }
+    }
+    return 0;
+}
